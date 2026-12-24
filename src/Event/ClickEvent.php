@@ -6,7 +6,7 @@ namespace Serixa\Event;
 
 use Serixa\Contracts\EventInterface;
 
-/** Prepared click event contract â€” no browser implementation yet. */
+/** Prepared click event contract — no browser implementation yet. */
 final class ClickEvent implements EventInterface
 {
     public function name(): string

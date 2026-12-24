@@ -8,7 +8,7 @@ use Serixa\Container\Container;
 use Serixa\Registry\WidgetRegistry;
 
 /**
- * Base plugin contract â€” boots into the runtime container and registry.
+ * Base plugin contract — boots into the runtime container and registry.
  */
 interface PluginInterface
 {

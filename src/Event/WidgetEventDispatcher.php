@@ -10,7 +10,7 @@ use Serixa\Contracts\WidgetInterface;
 /**
  * Event dispatcher contract for future interactive widgets.
  *
- * Architecture only â€” does not attach DOM listeners in this milestone.
+ * Architecture only — does not attach DOM listeners in this milestone.
  */
 interface WidgetEventDispatcher
 {

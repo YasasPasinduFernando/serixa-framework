@@ -9,7 +9,7 @@ use Serixa\Contracts\WidgetInterface;
 /**
  * Immutable snapshot of a widget composition graph.
  *
- * Prepared for future diffing, inspection, and hot reload â€” not a virtual DOM.
+ * Prepared for future diffing, inspection, and hot reload — not a virtual DOM.
  */
 final class WidgetTree
 {

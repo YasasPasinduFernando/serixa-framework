@@ -9,7 +9,7 @@ use Serixa\Document\Element\Script;
 use Serixa\Document\Head;
 
 /**
- * Registers CSS/JS/fonts/icons and emits head elements (architecture only â€” no Vite).
+ * Registers CSS/JS/fonts/icons and emits head elements (architecture only — no Vite).
  */
 final class AssetManager
 {

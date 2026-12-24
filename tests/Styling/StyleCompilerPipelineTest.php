@@ -39,7 +39,7 @@ final class StyleCompilerPipelineTest extends TestCase
         $this->assertGreaterThan(1000, $result['bytes']);
         $this->assertGreaterThan(0, $result['rules']);
         $this->assertContains('theme:compiler', $result['sources']);
-        $this->assertSame('1.0.0', $result['manifest']->toArray()['version']);
+        $this->assertSame('2.0.0', $result['manifest']->toArray()['version']);
 
         $css = (string) file_get_contents($result['path']);
         $this->assertStringContainsString('--sx-color-primary:', $css);

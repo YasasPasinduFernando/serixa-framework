@@ -5,6 +5,25 @@ All notable changes to SERIXA are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [v2.0.0] - 2026-12-24
+
+### Added
+- `Serixa\Serixa::VERSION` (`2.0.0`) and `MIN_PHP` (`8.2.0`) constants; `StyleCompiler` manifest version parity.
+- `Serixa\Component\Grid` responsive CSS grid container (`1..12` or breakpoint map `base|sm|md|lg|xl|2xl`) registered in `WidgetRegistry`.
+- `Widget::when()` conditional builder, `Row::wrap()`, `Link` button variants (`primary()`, `secondary()`, `ghost()`, `variant()`, `size()`), `Modal::size()`, `Toast::duration()` & `dismissible()`, and `Form::csrf()`.
+- `CustomTheme` composable decorator, `ThemeManager::withTheme()`, `ThemeCompiler::withTokenOverrides()`, document-level `Document::colorMode()` & `Document::theme()` scoped in `DocumentRenderer`, and `StateManager::withInstance()` / `RenderContext::stateManager()`.
+
+### Fixed
+- **Client Runtime (`serixa.js` v2.0.0)**: prevent `DropdownModule` and `PopoverModule` from setting `hidden` on the root wrapper (preserving triggers); order `Escape` dismissal via `overlayStack`; escape ID selectors via `CSS.escape`; support per-toast `data-serixa-duration` timers and `[data-serixa-toast-dismiss]`.
+- **Tabs & Dark Mode**: compile `[data-serixa-tab][aria-selected="true"]` / `[aria-selected="false"]` styling across light and dark modes; add dark variants on ghost buttons, links, semantic text tones, stat cards, metrics, pagination links, spinners, progress bars, alerts/toasts, tooltips, and danger dropdown items.
+- **Attribute Isolation & Accessibility**: use `buildStructuralAttributeString()` for nested chrome across 12 composite widgets; omit `aria-disabled="true"` on the active `Pagination` page; apply `pl-10` when `SearchField` renders an icon; normalize UTF-8 comments.
+
+### Security
+- Reject inline event attributes (`on*`), `srcdoc`, and non-raster `data:` URLs (`data:image/svg+xml`, `data:text/html`) in `AttributeBag`; extend URL validation to `poster`, `cite`, and `background`.
+- Restrict `Text::as()` to a semantic HTML text/heading tag allowlist.
+- Validate `Logo::href()` through `AttributeBag` and escape `</script` and `<!--` inside `Script::jsonLd()`.
+- Update `symfony/filesystem` dev dependency to `>= 7.4.27` (`CVE-2026-135803`).
+
 ## [v1.0.2] - 2026-11-01
 
 ### Added

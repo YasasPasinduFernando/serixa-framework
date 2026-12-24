@@ -95,7 +95,7 @@ final class StatCard extends Component
         if ($this->icon !== null) {
             $parts[] = sprintf(
                 '<div%s aria-hidden="true">%s</div>',
-                $this->buildAttributeString($this->theme()->classes('statCard.icon')),
+                $this->buildStructuralAttributeString($this->theme()->classes('statCard.icon')),
                 $this->renderChild($this->icon),
             );
         }
@@ -103,7 +103,7 @@ final class StatCard extends Component
         if ($this->title !== null) {
             $parts[] = sprintf(
                 '<div%s>%s</div>',
-                $this->buildAttributeString($this->theme()->classes('statCard.title')),
+                $this->buildStructuralAttributeString($this->theme()->classes('statCard.title')),
                 $this->escape($this->title),
             );
         }
@@ -111,7 +111,7 @@ final class StatCard extends Component
         if ($this->value !== null) {
             $parts[] = sprintf(
                 '<div%s>%s</div>',
-                $this->buildAttributeString($this->theme()->classes('statCard.value')),
+                $this->buildStructuralAttributeString($this->theme()->classes('statCard.value')),
                 $this->escape($this->value),
             );
         }
@@ -119,7 +119,7 @@ final class StatCard extends Component
         if ($this->subtitle !== null) {
             $parts[] = sprintf(
                 '<div%s>%s</div>',
-                $this->buildAttributeString($this->theme()->classes('statCard.subtitle')),
+                $this->buildStructuralAttributeString($this->theme()->classes('statCard.subtitle')),
                 $this->escape($this->subtitle),
             );
         }
@@ -127,7 +127,7 @@ final class StatCard extends Component
         if ($this->trend !== null) {
             $parts[] = sprintf(
                 '<div%s>%s</div>',
-                $this->buildAttributeString($this->theme()->classes('statCard.trend')),
+                $this->buildStructuralAttributeString($this->theme()->classes('statCard.trend')),
                 $this->escape($this->trend),
             );
         }

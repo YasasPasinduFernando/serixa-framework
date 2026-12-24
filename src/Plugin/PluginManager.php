@@ -9,7 +9,7 @@ use Serixa\Exception\PluginException;
 use Serixa\Registry\WidgetRegistry;
 
 /**
- * Boots and tracks registered plugins (no marketplace â€” local composition only).
+ * Boots and tracks registered plugins (no marketplace — local composition only).
  */
 final class PluginManager
 {

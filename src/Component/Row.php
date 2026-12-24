@@ -29,6 +29,8 @@ final class Row extends Component
 
     private int|float|string|null $gap = null;
 
+    private bool $wrap = false;
+
     private function __construct()
     {
         parent::__construct();
@@ -115,6 +117,13 @@ final class Row extends Component
         return $this;
     }
 
+    public function wrap(bool $wrap = true): self
+    {
+        $this->wrap = $wrap;
+
+        return $this;
+    }
+
     public function render(): string
     {
         $attrs = $this->buildAttributeString(
@@ -123,6 +132,7 @@ final class Row extends Component
                 'align' => $this->align,
                 'gap' => $this->gap,
                 'fill' => $this->isFill(),
+                'wrap' => $this->wrap,
             ]),
         );
 

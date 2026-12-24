@@ -7,7 +7,7 @@ namespace Serixa\Inspector;
 use Serixa\Tree\WidgetTree;
 
 /**
- * Contract for inspecting a widget tree (DevTools â€” no UI).
+ * Contract for inspecting a widget tree (DevTools — no UI).
  */
 interface TreeInspector
 {

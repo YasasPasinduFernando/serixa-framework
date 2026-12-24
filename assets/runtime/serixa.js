@@ -1,5 +1,5 @@
 /**
- * SERIXA client runtime v0.11.2 — progressive enhancement + interactive modules.
+ * SERIXA client runtime v2.0.0 — progressive enhancement + interactive modules.
  *
  * NO virtual DOM, hydration, routing, or SPA state engine.
  */
@@ -140,6 +140,30 @@
     });
   }
 
+  function selectorEscape(value) {
+    if (global.CSS && typeof global.CSS.escape === 'function') {
+      return global.CSS.escape(value);
+    }
+    return String(value).replace(/["\\]/g, '\\$&');
+  }
+
+  var overlayEscBound = false;
+  function bindOverlayEscape() {
+    if (overlayEscBound || !global.document || !global.document.addEventListener) {
+      return;
+    }
+    overlayEscBound = true;
+    global.document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && overlayStack.length) {
+        var top = overlayStack[overlayStack.length - 1];
+        if (top && typeof top._serixaClose === 'function') {
+          e.preventDefault();
+          top._serixaClose();
+        }
+      }
+    });
+  }
+
   /* ——— Event metadata (v0.8) ——— */
   function lookupWidgets(root) {
     return Array.prototype.slice.call(
@@ -180,6 +204,7 @@
   /* ——— ModalModule ——— */
   module('modal', {
     mount: function (root) {
+      bindOverlayEscape();
       root.querySelectorAll('[data-serixa-modal]').forEach(function (rootEl) {
         if (rootEl.getAttribute('data-serixa-module-bound') === '1') {
           return;
@@ -219,19 +244,24 @@
             return;
           }
           if (e.key === 'Escape') {
-            e.preventDefault();
-            close();
+            if (!overlayStack.length || overlayStack[overlayStack.length - 1] === rootEl) {
+              e.preventDefault();
+              e.stopPropagation();
+              close();
+            }
             return;
           }
           trapFocus(e, dialog);
         });
 
-        root.querySelectorAll('[data-serixa-open-modal="' + rootEl.id + '"]').forEach(function (btn) {
-          btn.addEventListener('click', function (e) {
-            e.preventDefault();
-            open();
+        if (rootEl.id) {
+          root.querySelectorAll('[data-serixa-open-modal="' + selectorEscape(rootEl.id) + '"]').forEach(function (btn) {
+            btn.addEventListener('click', function (e) {
+              e.preventDefault();
+              open();
+            });
           });
-        });
+        }
 
         rootEl._serixaOpen = open;
         rootEl._serixaClose = close;
@@ -242,6 +272,7 @@
   /* ——— DrawerModule ——— */
   module('drawer', {
     mount: function (root) {
+      bindOverlayEscape();
       root.querySelectorAll('[data-serixa-drawer]').forEach(function (rootEl) {
         if (rootEl.getAttribute('data-serixa-module-bound') === '1') {
           return;
@@ -281,19 +312,27 @@
             return;
           }
           if (e.key === 'Escape') {
-            e.preventDefault();
-            close();
+            if (!overlayStack.length || overlayStack[overlayStack.length - 1] === rootEl) {
+              e.preventDefault();
+              e.stopPropagation();
+              close();
+            }
             return;
           }
           trapFocus(e, panel);
         });
 
-        root.querySelectorAll('[data-serixa-open-drawer="' + rootEl.id + '"]').forEach(function (btn) {
-          btn.addEventListener('click', function (e) {
-            e.preventDefault();
-            open();
+        if (rootEl.id) {
+          root.querySelectorAll('[data-serixa-open-drawer="' + selectorEscape(rootEl.id) + '"]').forEach(function (btn) {
+            btn.addEventListener('click', function (e) {
+              e.preventDefault();
+              open();
+            });
           });
-        });
+        }
+
+        rootEl._serixaOpen = open;
+        rootEl._serixaClose = close;
       });
     }
   });
@@ -314,7 +353,7 @@
         }
 
         function open() {
-          setOpen(rootEl, true);
+          rootEl.setAttribute('data-serixa-open', 'true');
           if (panel) {
             panel.removeAttribute('hidden');
           }
@@ -326,7 +365,7 @@
         }
 
         function close() {
-          setOpen(rootEl, false);
+          rootEl.setAttribute('data-serixa-open', 'false');
           if (panel) {
             panel.setAttribute('hidden', 'hidden');
           }
@@ -396,7 +435,7 @@
         var panel = rootEl.querySelector('[data-serixa-popover-panel]');
 
         function open() {
-          setOpen(rootEl, true);
+          rootEl.setAttribute('data-serixa-open', 'true');
           if (panel) {
             panel.removeAttribute('hidden');
           }
@@ -404,7 +443,7 @@
         }
 
         function close() {
-          setOpen(rootEl, false);
+          rootEl.setAttribute('data-serixa-open', 'false');
           if (panel) {
             panel.setAttribute('hidden', 'hidden');
           }
@@ -578,23 +617,60 @@
   /* ——— ToastModule ——— */
   module('toast', {
     mount: function (root) {
+      var timers = typeof WeakMap === 'function' ? new WeakMap() : null;
+
+      function hideToast(toast) {
+        if (timers && timers.has(toast)) {
+          global.clearTimeout(timers.get(toast));
+          timers.delete(toast);
+        }
+        setOpen(toast, false);
+      }
+
+      function showToast(toast, durationMs) {
+        if (timers && timers.has(toast)) {
+          global.clearTimeout(timers.get(toast));
+        }
+        setOpen(toast, true);
+        if (durationMs > 0) {
+          var timerId = global.setTimeout(function () {
+            setOpen(toast, false);
+            if (timers) {
+              timers.delete(toast);
+            }
+          }, durationMs);
+          if (timers) {
+            timers.set(toast, timerId);
+          }
+        }
+      }
+
       root.querySelectorAll('[data-serixa-toast]').forEach(function (el) {
         if (el.getAttribute('data-serixa-module-bound') === '1') {
           return;
         }
         el.setAttribute('data-serixa-module-bound', '1');
+        el.querySelectorAll('[data-serixa-toast-dismiss]').forEach(function (dismissBtn) {
+          dismissBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            hideToast(el);
+          });
+        });
       });
 
       root.querySelectorAll('[data-serixa-show-toast]').forEach(function (btn) {
+        if (btn.getAttribute('data-serixa-module-bound') === '1') {
+          return;
+        }
+        btn.setAttribute('data-serixa-module-bound', '1');
         btn.addEventListener('click', function (e) {
           e.preventDefault();
           var id = btn.getAttribute('data-serixa-show-toast');
           var toast = id ? global.document.getElementById(id) : null;
           if (toast) {
-            setOpen(toast, true);
-            global.setTimeout(function () {
-              setOpen(toast, false);
-            }, 4000);
+            var raw = parseInt(toast.getAttribute('data-serixa-duration') || '4000', 10);
+            var duration = isNaN(raw) ? 4000 : raw;
+            showToast(toast, duration);
           }
         });
       });
@@ -663,7 +739,7 @@
   }
 
   var Serixa = {
-    version: '0.11.2',
+    version: '2.0.0',
     register: register,
     unregister: unregister,
     get: get,

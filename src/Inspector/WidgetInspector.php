@@ -7,7 +7,7 @@ namespace Serixa\Inspector;
 use Serixa\Contracts\WidgetInterface;
 
 /**
- * Contract for inspecting a single widget instance (DevTools â€” no UI).
+ * Contract for inspecting a single widget instance (DevTools — no UI).
  */
 interface WidgetInspector
 {

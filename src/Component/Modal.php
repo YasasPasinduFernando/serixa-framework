@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Serixa\Component;
 
+use Serixa\Component\Concerns\AssertsOption;
 use Serixa\Component\Concerns\ResolvesTheme;
 use Serixa\Component\Concerns\ResolvesWidgetId;
 use Serixa\Contracts\WidgetInterface;
@@ -15,6 +16,7 @@ use Serixa\Contracts\WidgetInterface;
  */
 final class Modal extends Component
 {
+    use AssertsOption;
     use ResolvesTheme;
     use ResolvesWidgetId;
 
@@ -28,6 +30,8 @@ final class Modal extends Component
     private bool $open = false;
 
     private bool $dismissible = true;
+
+    private string $size = 'md';
 
     private ?string $ariaLabel = null;
 
@@ -75,6 +79,14 @@ final class Modal extends Component
     public function dismissible(bool $dismissible = true): self
     {
         $this->dismissible = $dismissible;
+
+        return $this;
+    }
+
+    public function size(string $size): self
+    {
+        $this->assertOption($size, ['sm', 'md', 'lg', 'xl'], 'size');
+        $this->size = $size;
 
         return $this;
     }
@@ -135,7 +147,7 @@ final class Modal extends Component
             : '';
 
         $dialogAttrs = $this->buildStructuralAttributeString(
-            $this->theme()->classes('modal.dialog'),
+            $this->theme()->classes('modal.dialog', ['size' => $this->size]),
             [
                 'role' => 'dialog',
                 'aria-modal' => 'true',

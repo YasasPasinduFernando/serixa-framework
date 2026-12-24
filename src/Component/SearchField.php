@@ -56,7 +56,10 @@ final class SearchField extends Component
     public function render(): string
     {
         $inputAttrs = $this->buildAttributeString(
-            $this->theme()->classes('searchField.input', ['disabled' => $this->disabled]),
+            $this->theme()->classes('searchField.input', [
+                'disabled' => $this->disabled,
+                'hasIcon' => $this->icon !== null,
+            ]),
             array_merge($this->formControlAttributes(), $this->domEventAttributes(), [
                 'type' => 'search',
                 'value' => $this->value,

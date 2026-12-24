@@ -12,7 +12,7 @@ use Serixa\Document\Element\Style;
 use Serixa\Document\Element\Title;
 
 /**
- * Document &lt;head&gt; â€” collects title, meta, links, styles, and scripts.
+ * Document &lt;head&gt; — collects title, meta, links, styles, and scripts.
  */
 final class Head
 {

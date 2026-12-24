@@ -10,7 +10,7 @@ use Serixa\Contracts\ThemeInterface;
  * Process-wide theme accessor.
  *
  * Convention: DefaultTheme until an app calls set().
- * Reset exists for isolated tests â€” not for application hot-swapping mid-request.
+ * Reset exists for isolated tests — not for application hot-swapping mid-request.
  */
 final class ThemeManager
 {
@@ -28,6 +28,25 @@ final class ThemeManager
     public static function current(): ThemeInterface
     {
         return self::$theme ??= new DefaultTheme();
+    }
+
+    /**
+     * Temporarily execute a callback under $theme, restoring the previous theme cleanly.
+     *
+     * @template T
+     * @param callable(): T $callback
+     * @return T
+     */
+    public static function withTheme(ThemeInterface $theme, callable $callback): mixed
+    {
+        $previous = self::$theme;
+        self::$theme = $theme;
+
+        try {
+            return $callback();
+        } finally {
+            self::$theme = $previous;
+        }
     }
 
     public static function reset(): void

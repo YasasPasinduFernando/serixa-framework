@@ -101,7 +101,7 @@ final class Pagination extends Component
             if ($page === null) {
                 $items[] = sprintf(
                     '<span%s>…</span>',
-                    $this->buildAttributeString($this->theme()->classes('pagination.ellipsis')),
+                    $this->buildStructuralAttributeString($this->theme()->classes('pagination.ellipsis')),
                 );
                 continue;
             }
@@ -127,7 +127,7 @@ final class Pagination extends Component
             ['role' => 'navigation', 'aria-label' => 'Pagination'],
         );
 
-        return sprintf('<nav%s><ul%s>%s</ul></nav>', $attrs, $this->buildAttributeString($this->theme()->classes('pagination.list')), implode('', $items));
+        return sprintf('<nav%s><ul%s>%s</ul></nav>', $attrs, $this->buildStructuralAttributeString($this->theme()->classes('pagination.list')), implode('', $items));
     }
 
     /**
@@ -163,13 +163,14 @@ final class Pagination extends Component
 
     private function pageControl(string $label, ?string $href, bool $disabled, string $kind): string
     {
-        $liAttrs = $this->buildAttributeString($this->theme()->classes('pagination.item', ['kind' => $kind]));
+        $liAttrs = $this->buildStructuralAttributeString($this->theme()->classes('pagination.item', ['kind' => $kind]));
 
         if ($href === null || $disabled) {
-            $spanAttrs = $this->buildAttributeString(
-                $this->theme()->classes('pagination.link', ['disabled' => true, 'kind' => $kind, 'current' => $kind === 'current']),
+            $isDisabled = $disabled && $kind !== 'current';
+            $spanAttrs = $this->buildStructuralAttributeString(
+                $this->theme()->classes('pagination.link', ['disabled' => $isDisabled, 'kind' => $kind, 'current' => $kind === 'current']),
                 [
-                    'aria-disabled' => $disabled || $kind === 'current' ? 'true' : null,
+                    'aria-disabled' => $isDisabled ? 'true' : null,
                     'aria-current' => $kind === 'current' ? 'page' : null,
                 ],
             );
@@ -177,7 +178,7 @@ final class Pagination extends Component
             return sprintf('<li%s><span%s>%s</span></li>', $liAttrs, $spanAttrs, $this->escape($label));
         }
 
-        $aAttrs = $this->buildAttributeString(
+        $aAttrs = $this->buildStructuralAttributeString(
             $this->theme()->classes('pagination.link', ['kind' => $kind]),
             ['href' => $href],
         );

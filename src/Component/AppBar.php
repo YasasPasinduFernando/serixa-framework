@@ -74,7 +74,7 @@ final class AppBar extends Component
         if ($this->title !== null) {
             $titleHtml = sprintf(
                 '<div%s>%s</div>',
-                $this->buildAttributeString($this->theme()->classes('appBar.title')),
+                $this->buildStructuralAttributeString($this->theme()->classes('appBar.title')),
                 $this->escape($this->title),
             );
         }
@@ -84,7 +84,7 @@ final class AppBar extends Component
         if ($this->actions !== []) {
             $actionsHtml = sprintf(
                 '<div%s>%s</div>',
-                $this->buildAttributeString($this->theme()->classes('appBar.actions')),
+                $this->buildStructuralAttributeString($this->theme()->classes('appBar.actions')),
                 $this->renderChildren($this->actions),
             );
         }

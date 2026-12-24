@@ -26,6 +26,10 @@ final class Toast extends Component
 
     private bool $open = true;
 
+    private int $duration = 4000;
+
+    private bool $dismissible = true;
+
     private WidgetInterface|string|null $action = null;
 
     private function __construct()
@@ -60,6 +64,20 @@ final class Toast extends Component
         return $this;
     }
 
+    public function duration(int $milliseconds): self
+    {
+        $this->duration = max(0, $milliseconds);
+
+        return $this;
+    }
+
+    public function dismissible(bool $dismissible = true): self
+    {
+        $this->dismissible = $dismissible;
+
+        return $this;
+    }
+
     public function action(WidgetInterface|string $action): self
     {
         $this->action = $action;
@@ -84,8 +102,15 @@ final class Toast extends Component
             )
             : '';
 
+        $dismiss = $this->dismissible
+            ? sprintf(
+                '<button type="button"%s data-serixa-toast-dismiss aria-label="Dismiss notification">×</button>',
+                $this->buildStructuralAttributeString($this->theme()->classes('alert.dismiss')),
+            )
+            : '';
+
         $attrs = $this->buildAttributeString(
-            $this->theme()->classes('toast', ['tone' => $this->tone, 'open' => $this->open]),
+            $this->theme()->classes('toast', ['tone' => $this->tone, 'open' => $this->open, 'dismissible' => $this->dismissible]),
             [
                 'id' => $id,
                 'role' => 'status',
@@ -93,16 +118,18 @@ final class Toast extends Component
                 'aria-atomic' => 'true',
                 'data-serixa-toast' => true,
                 'data-serixa-open' => $this->open ? 'true' : 'false',
+                'data-serixa-duration' => (string) $this->duration,
                 'hidden' => $this->open ? null : true,
             ],
         );
 
         return sprintf(
-            '<div%s><p%s>%s</p>%s</div>',
+            '<div%s><p%s>%s</p>%s%s</div>',
             $attrs,
             $this->buildStructuralAttributeString($this->theme()->classes('toast.message')),
             $this->escape($this->message),
             $action,
+            $dismiss,
         );
     }
 }

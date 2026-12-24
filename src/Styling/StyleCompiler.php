@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Serixa\Styling;
 
+use Serixa\Serixa;
+
 /**
  * End-to-end stylesheet compilation for a project.
  *
@@ -74,7 +76,7 @@ final class StyleCompiler
         );
 
         $manifest = new ThemeManifest(
-            version: '1.0.0',
+            version: Serixa::VERSION,
             selectors: $selectors,
             tokens: $this->themeCompiler->tokenNames(),
             sources: $sources,

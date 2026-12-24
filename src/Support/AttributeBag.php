@@ -35,12 +35,24 @@ final class AttributeBag
                 throw new InvalidArgumentException('Invalid HTML attribute name.');
             }
 
-            $urlAttributes = ['href', 'src', 'action', 'formaction', 'xlink:href'];
-            if (is_string($value) && in_array(strtolower($name), $urlAttributes, true)) {
+            $lowerName = strtolower($name);
+            if (preg_match('/^on[a-z]/', $lowerName) === 1 || $lowerName === 'srcdoc') {
+                throw new InvalidArgumentException(sprintf('Unsafe HTML attribute "%s" is not allowed.', $name));
+            }
+
+            $urlAttributes = ['href', 'src', 'action', 'formaction', 'xlink:href', 'poster', 'cite', 'background'];
+            if (is_string($value) && in_array($lowerName, $urlAttributes, true)) {
                 $normalized = preg_replace('/[\x00-\x20\x7f]+/', '', $value) ?? '';
-                if (preg_match('/^(javascript|vbscript):/i', $normalized) === 1
-                    || (strtolower($name) !== 'src' && preg_match('/^data:/i', $normalized) === 1)) {
+                if (preg_match('/^(javascript|vbscript):/i', $normalized) === 1) {
                     throw new InvalidArgumentException('Executable URL schemes are not allowed.');
+                }
+
+                if (preg_match('/^data:/i', $normalized) === 1) {
+                    $safeRaster = in_array($lowerName, ['src', 'poster'], true)
+                        && preg_match('/^data:image\/(?:png|jpe?g|gif|webp|avif)(?:;base64|,)/i', $normalized) === 1;
+                    if (! $safeRaster) {
+                        throw new InvalidArgumentException('Executable URL schemes are not allowed.');
+                    }
                 }
             }
 

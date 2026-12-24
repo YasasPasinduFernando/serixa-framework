@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Serixa\Runtime;
 
 use Serixa\Contracts\WidgetInterface;
+use Serixa\State\StateManager;
 use Serixa\Tree\WidgetTree;
 
 /**
@@ -30,8 +31,14 @@ final class RenderContext
         ?string $renderId = null,
         private bool $debug = false,
         private bool $ssr = true,
+        private ?StateManager $stateManager = null,
     ) {
         $this->renderId = $renderId ?? bin2hex(random_bytes(8));
+    }
+
+    public function stateManager(): StateManager
+    {
+        return $this->stateManager ??= new StateManager();
     }
 
     public function widgetContext(): WidgetContext

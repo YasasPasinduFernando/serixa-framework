@@ -12,8 +12,30 @@ namespace Serixa\Styling;
  */
 final class ThemeCompiler
 {
+    /** @var array<string, array{light?: string, dark?: string}> */
+    private array $tokenOverrides = [];
+
     /** @var list<StyleRule>|null */
     private ?array $compiled = null;
+
+    /**
+     * Return a compiler configured with custom light/dark CSS variable overrides.
+     *
+     * @param array<string, string|array{light?: string, dark?: string}> $overrides
+     */
+    public function withTokenOverrides(array $overrides): self
+    {
+        $clone = clone $this;
+        $clone->compiled = null;
+
+        foreach ($overrides as $name => $value) {
+            $clone->tokenOverrides[$name] = is_string($value)
+                ? ['light' => $value]
+                : $value;
+        }
+
+        return $clone;
+    }
 
     /**
      * @return list<StyleRule>
@@ -49,7 +71,7 @@ final class ThemeCompiler
      */
     private function tokenValues(): array
     {
-        return [
+        $defaults = [
             'color.primary' => ['light' => '#0284c7', 'dark' => '#0ea5e9'],
             'color.primary.hover' => ['light' => '#0369a1', 'dark' => '#0284c7'],
             'color.secondary' => ['light' => '#f1f5f9', 'dark' => '#1e293b'],
@@ -98,6 +120,22 @@ final class ThemeCompiler
             'transition.normal' => ['light' => '150ms'],
             'transition.slow' => ['light' => '300ms'],
         ];
+
+        foreach ($this->tokenOverrides as $name => $override) {
+            $base = $defaults[$name] ?? [];
+            $merged = $base;
+            if (isset($override['light'])) {
+                $merged['light'] = $override['light'];
+            }
+            if (isset($override['dark'])) {
+                $merged['dark'] = $override['dark'];
+            }
+            if (isset($merged['light'])) {
+                $defaults[$name] = $merged;
+            }
+        }
+
+        return $defaults;
     }
 
     /**
@@ -242,6 +280,26 @@ final class ThemeCompiler
                 new StyleProperty('color', $v('color.textPrimary')),
                 new StyleProperty('font-size', $v('typography.heading.size')),
                 new StyleProperty('font-weight', '600'),
+            ]),
+
+            // Tabs active/inactive reactive selection driven by aria-selected
+            new StyleRule(StyleSelector::raw('[data-serixa-tab][aria-selected="true"]'), [
+                new StyleProperty('border-color', '#0d9488'),
+                new StyleProperty('color', '#115e59'),
+                new StyleProperty('font-weight', '600'),
+            ]),
+            new StyleRule(StyleSelector::raw('[data-serixa-tab][aria-selected="false"]'), [
+                new StyleProperty('border-color', 'transparent'),
+                new StyleProperty('color', '#475569'),
+                new StyleProperty('font-weight', '400'),
+            ]),
+            new StyleRule(StyleSelector::raw(':is(.dark, [data-theme="dark"]) [data-serixa-tab][aria-selected="true"]'), [
+                new StyleProperty('border-color', '#2dd4bf'),
+                new StyleProperty('color', '#99f6e4'),
+            ]),
+            new StyleRule(StyleSelector::raw(':is(.dark, [data-theme="dark"]) [data-serixa-tab][aria-selected="false"]'), [
+                new StyleProperty('border-color', 'transparent'),
+                new StyleProperty('color', '#cbd5e1'),
             ]),
         ];
     }

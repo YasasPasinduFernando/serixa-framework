@@ -6,7 +6,7 @@ namespace Serixa\Event;
 
 use Serixa\Contracts\EventInterface;
 
-/** Prepared focus event contract â€” no browser implementation yet. */
+/** Prepared focus event contract — no browser implementation yet. */
 final class FocusEvent implements EventInterface
 {
     public function name(): string

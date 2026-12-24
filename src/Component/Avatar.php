@@ -93,7 +93,7 @@ final class Avatar extends Component
         );
 
         if ($this->src !== null && $this->src !== '') {
-            $imgAttrs = $this->buildAttributeString(
+            $imgAttrs = $this->buildStructuralAttributeString(
                 $this->theme()->classes('avatar.image'),
                 [
                     'src' => $this->src,
@@ -107,7 +107,7 @@ final class Avatar extends Component
         return sprintf(
             '<span%s><span%s>%s</span></span>',
             $attrs,
-            $this->buildAttributeString($this->theme()->classes('avatar.initials')),
+            $this->buildStructuralAttributeString($this->theme()->classes('avatar.initials')),
             $this->escape($this->initials ?? '?'),
         );
     }

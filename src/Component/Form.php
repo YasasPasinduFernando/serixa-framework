@@ -32,6 +32,10 @@ final class Form extends Component
 
     private bool $novalidate = false;
 
+    private ?string $csrfToken = null;
+
+    private string $csrfField = '_token';
+
     private function __construct()
     {
         parent::__construct();
@@ -88,6 +92,14 @@ final class Form extends Component
         return $this;
     }
 
+    public function csrf(string $token, string $fieldName = '_token'): self
+    {
+        $this->csrfToken = $token;
+        $this->csrfField = $fieldName !== '' ? $fieldName : '_token';
+
+        return $this;
+    }
+
     public function render(): string
     {
         $attrs = $this->buildAttributeString(
@@ -101,6 +113,17 @@ final class Form extends Component
             ]),
         );
 
-        return sprintf('<form%s>%s</form>', $attrs, $this->renderChildren($this->getChildren()));
+        $csrfHtml = $this->csrfToken !== null
+            ? sprintf(
+                '<input%s />',
+                $this->attributeBag->build([
+                    'type' => 'hidden',
+                    'name' => $this->csrfField,
+                    'value' => $this->csrfToken,
+                ]),
+            )
+            : '';
+
+        return sprintf('<form%s>%s%s</form>', $attrs, $csrfHtml, $this->renderChildren($this->getChildren()));
     }
 }

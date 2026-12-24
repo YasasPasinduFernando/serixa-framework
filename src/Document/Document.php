@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Serixa\Document;
 
+use InvalidArgumentException;
 use Serixa\Contracts\DocumentInterface;
+use Serixa\Contracts\ThemeInterface;
 use Serixa\Contracts\WidgetInterface;
 use Serixa\Document\Asset\AssetManager;
 use Serixa\Document\Seo\SeoManager;
@@ -25,6 +27,10 @@ final class Document implements DocumentInterface
     private string $language = 'en';
 
     private string $dir = 'ltr';
+
+    private string $colorMode = 'light';
+
+    private ?ThemeInterface $theme = null;
 
     private function __construct()
     {
@@ -79,6 +85,27 @@ final class Document implements DocumentInterface
     public function dir(string $dir): self
     {
         $this->dir = $dir;
+
+        return $this;
+    }
+
+    public function colorMode(string $mode): self
+    {
+        if (! in_array($mode, ['light', 'dark', 'system'], true)) {
+            throw new InvalidArgumentException(sprintf(
+                'Invalid color mode "%s". Allowed: light, dark, system.',
+                $mode,
+            ));
+        }
+
+        $this->colorMode = $mode;
+
+        return $this;
+    }
+
+    public function theme(?ThemeInterface $theme): self
+    {
+        $this->theme = $theme;
 
         return $this;
     }
@@ -181,6 +208,16 @@ final class Document implements DocumentInterface
     public function textDirection(): string
     {
         return $this->dir;
+    }
+
+    public function getColorMode(): string
+    {
+        return $this->colorMode;
+    }
+
+    public function getTheme(): ?ThemeInterface
+    {
+        return $this->theme;
     }
 
     public function getBody(): Body

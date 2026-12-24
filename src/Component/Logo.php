@@ -96,7 +96,7 @@ final class Logo extends Component
         if ($this->text !== null) {
             $inner .= sprintf(
                 '<span%s>%s</span>',
-                $this->buildAttributeString($this->theme()->classes('logo.text')),
+                $this->buildStructuralAttributeString($this->theme()->classes('logo.text')),
                 $this->escape($this->text),
             );
         }
@@ -104,20 +104,17 @@ final class Logo extends Component
         if ($inner === '') {
             $inner = sprintf(
                 '<span%s>SERIXA</span>',
-                $this->buildAttributeString($this->theme()->classes('logo.text')),
+                $this->buildStructuralAttributeString($this->theme()->classes('logo.text')),
             );
+        }
+
+        if ($this->href !== null) {
+            $attrs = $this->buildAttributeString($this->theme()->classes('logo'), ['href' => $this->href]);
+
+            return sprintf('<a%s>%s</a>', $attrs, $inner);
         }
 
         $attrs = $this->buildAttributeString($this->theme()->classes('logo'));
-
-        if ($this->href !== null) {
-            return sprintf(
-                '<a%s href="%s">%s</a>',
-                $attrs,
-                $this->escape($this->href),
-                $inner,
-            );
-        }
 
         return sprintf('<div%s>%s</div>', $attrs, $inner);
     }

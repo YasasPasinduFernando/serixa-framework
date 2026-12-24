@@ -90,7 +90,7 @@ final class Scaffold extends Component
         if ($this->appBar !== null) {
             $parts[] = sprintf(
                 '<header%s>%s</header>',
-                $this->buildAttributeString($this->theme()->classes('scaffold.appBar')),
+                $this->buildStructuralAttributeString($this->theme()->classes('scaffold.appBar')),
                 $this->renderChild($this->appBar),
             );
         }
@@ -100,27 +100,27 @@ final class Scaffold extends Component
         if ($this->sidebar !== null) {
             $mainInner .= sprintf(
                 '<aside%s>%s</aside>',
-                $this->buildAttributeString($this->theme()->classes('scaffold.sidebar')),
+                $this->buildStructuralAttributeString($this->theme()->classes('scaffold.sidebar')),
                 $this->renderChild($this->sidebar),
             );
         }
 
         $mainInner .= sprintf(
             '<div%s>%s</div>',
-            $this->buildAttributeString($this->theme()->classes('scaffold.body')),
+            $this->buildStructuralAttributeString($this->theme()->classes('scaffold.body')),
             $this->body !== null ? $this->renderChild($this->body) : '',
         );
 
         $parts[] = sprintf(
             '<div%s>%s</div>',
-            $this->buildAttributeString($this->theme()->classes('scaffold.main')),
+            $this->buildStructuralAttributeString($this->theme()->classes('scaffold.main')),
             $mainInner,
         );
 
         if ($this->footer !== null) {
             $parts[] = sprintf(
                 '<footer%s>%s</footer>',
-                $this->buildAttributeString($this->theme()->classes('scaffold.footer')),
+                $this->buildStructuralAttributeString($this->theme()->classes('scaffold.footer')),
                 $this->renderChild($this->footer),
             );
         }

@@ -9,7 +9,7 @@ use Serixa\Contracts\StateInterface;
 /**
  * Process-scoped, memory-only state registry.
  *
- * No HTTP, sessions, cookies, or database â€” prepared for Modal/Tabs/etc.
+ * No HTTP, sessions, cookies, or database — prepared for Modal/Tabs/etc.
  * Injectable later via constructor; static current() mirrors ThemeManager convention.
  */
 final class StateManager
@@ -27,6 +27,25 @@ final class StateManager
     public static function set(self $manager): void
     {
         self::$instance = $manager;
+    }
+
+    /**
+     * Temporarily scope StateManager::current() during a render pass.
+     *
+     * @template T
+     * @param callable(): T $callback
+     * @return T
+     */
+    public static function withInstance(self $manager, callable $callback): mixed
+    {
+        $previous = self::$instance;
+        self::$instance = $manager;
+
+        try {
+            return $callback();
+        } finally {
+            self::$instance = $previous;
+        }
     }
 
     public static function reset(): void

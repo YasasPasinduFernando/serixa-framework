@@ -74,7 +74,7 @@ final class ActivityItem extends Component
         if ($this->icon !== null) {
             $parts[] = sprintf(
                 '<div%s aria-hidden="true">%s</div>',
-                $this->buildAttributeString($this->theme()->classes('activityItem.icon')),
+                $this->buildStructuralAttributeString($this->theme()->classes('activityItem.icon')),
                 $this->renderChild($this->icon),
             );
         }
@@ -84,7 +84,7 @@ final class ActivityItem extends Component
         if ($this->title !== null) {
             $body[] = sprintf(
                 '<div%s>%s</div>',
-                $this->buildAttributeString($this->theme()->classes('activityItem.title')),
+                $this->buildStructuralAttributeString($this->theme()->classes('activityItem.title')),
                 $this->escape($this->title),
             );
         }
@@ -92,7 +92,7 @@ final class ActivityItem extends Component
         if ($this->description !== null) {
             $body[] = sprintf(
                 '<div%s>%s</div>',
-                $this->buildAttributeString($this->theme()->classes('activityItem.description')),
+                $this->buildStructuralAttributeString($this->theme()->classes('activityItem.description')),
                 $this->escape($this->description),
             );
         }
@@ -100,14 +100,14 @@ final class ActivityItem extends Component
         if ($this->timestamp !== null) {
             $body[] = sprintf(
                 '<time%s>%s</time>',
-                $this->buildAttributeString($this->theme()->classes('activityItem.timestamp')),
+                $this->buildStructuralAttributeString($this->theme()->classes('activityItem.timestamp')),
                 $this->escape($this->timestamp),
             );
         }
 
         $parts[] = sprintf(
             '<div%s>%s</div>',
-            $this->buildAttributeString($this->theme()->classes('activityItem.body')),
+            $this->buildStructuralAttributeString($this->theme()->classes('activityItem.body')),
             implode('', $body),
         );
 

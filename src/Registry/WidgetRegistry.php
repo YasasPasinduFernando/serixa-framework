@@ -31,6 +31,7 @@ use Serixa\Component\Expanded;
 use Serixa\Component\FieldGroup;
 use Serixa\Component\Footer;
 use Serixa\Component\Form;
+use Serixa\Component\Grid;
 use Serixa\Component\HelperText;
 use Serixa\Component\Image;
 use Serixa\Component\Input;
@@ -160,7 +161,8 @@ final class WidgetRegistry
             new WidgetMetadata('text', 'typography', 'Semantic text node', ['size', 'weight', 'tone', 'as'], [], false, '0.1.0', Text::class),
             new WidgetMetadata('card', 'surface', 'Content card', ['title', 'padding'], [], true, '0.1.0', Card::class),
             new WidgetMetadata('container', 'layout', 'Page width container', ['maxWidth', 'padding'], [], true, '0.1.0', Container::class),
-            new WidgetMetadata('row', 'layout', 'Horizontal flex row', ['justify', 'align', 'gap'], [], true, '0.2.0', Row::class),
+            new WidgetMetadata('row', 'layout', 'Horizontal flex row', ['justify', 'align', 'gap', 'wrap'], [], true, '0.2.0', Row::class),
+            new WidgetMetadata('grid', 'layout', 'Responsive CSS grid', ['columns', 'gap', 'fill'], [], true, '2.0.0', Grid::class),
             new WidgetMetadata('column', 'layout', 'Vertical flex column', ['align', 'gap'], [], true, '0.2.0', Column::class),
             new WidgetMetadata('center', 'layout', 'Centers children', [], [], true, '0.2.0', Center::class),
             new WidgetMetadata('padding', 'layout', 'Padding wrapper', ['all', 'x', 'y'], [], true, '0.2.0', Padding::class),

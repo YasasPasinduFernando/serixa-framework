@@ -60,6 +60,7 @@ final class DefaultTheme implements ThemeInterface
             'card.title' => $this->cardTitle($state),
             'container' => $this->container($state),
             'row' => $this->row($state),
+            'grid' => $this->grid($state),
             'column' => $this->column($state),
             'center' => $this->center($state),
             'padding' => $this->padding($state),
@@ -345,7 +346,7 @@ final class DefaultTheme implements ThemeInterface
             'primary' => ['sx-btn-primary', 'text-white'],
             'secondary' => ['sx-btn-secondary'],
             'danger' => ['sx-btn-danger', 'text-white'],
-            'ghost' => ['sx-btn-ghost', 'bg-transparent', 'text-slate-700', 'hover:bg-slate-100'],
+            'ghost' => ['sx-btn-ghost', 'bg-transparent', 'text-slate-700', 'hover:bg-slate-100', 'dark:text-slate-200', 'dark:hover:bg-slate-800'],
         ];
 
         if (! isset($sizes[$size], $variants[$variant])) {
@@ -397,8 +398,8 @@ final class DefaultTheme implements ThemeInterface
         $tones = [
             'default' => $this->token(ColorToken::textPrimary()),
             'muted' => $this->token(ColorToken::textMuted()),
-            'primary' => ['text-sky-700'],
-            'danger' => ['text-red-700'],
+            'primary' => ['text-sky-700', 'dark:text-sky-400'],
+            'danger' => ['text-red-700', 'dark:text-red-400'],
         ];
 
         if (! isset($sizes[$size], $weights[$weight], $tones[$tone])) {
@@ -536,8 +537,46 @@ final class DefaultTheme implements ThemeInterface
             $classes[] = 'w-full';
         }
 
+        if (! empty($state['wrap'])) {
+            $classes[] = 'flex-wrap';
+        }
+
         if ($gap !== null) {
             $classes[] = $this->spacingClass('gap', $gap);
+        }
+
+        return $classes;
+    }
+
+    /**
+     * @param array<string, scalar|bool|null> $state
+     * @return list<string>
+     */
+    private function grid(array $state): array
+    {
+        $spec = (string) ($state['columns'] ?? '1');
+        $classes = ['grid'];
+
+        foreach (explode(',', $spec) as $part) {
+            $part = trim($part);
+            if ($part === '') {
+                continue;
+            }
+
+            if (str_contains($part, ':')) {
+                [$bp, $cols] = explode(':', $part, 2);
+                $classes[] = $bp . ':grid-cols-' . $cols;
+            } else {
+                $classes[] = 'grid-cols-' . $part;
+            }
+        }
+
+        if (! empty($state['fill'])) {
+            $classes[] = 'w-full';
+        }
+
+        if (isset($state['gap'])) {
+            $classes[] = $this->spacingClass('gap', $state['gap']);
         }
 
         return $classes;
@@ -794,6 +833,7 @@ final class DefaultTheme implements ThemeInterface
             'py-4',
             'text-sm',
             'text-slate-500',
+            'dark:text-slate-400',
             'border-t',
             'border-slate-200',
             'dark:border-slate-700',
@@ -919,7 +959,7 @@ final class DefaultTheme implements ThemeInterface
      */
     private function choiceControl(array $state): array
     {
-        $classes = ['h-4', 'w-4', 'rounded', 'border-slate-300', 'text-sky-600', 'focus:ring-sky-500'];
+        $classes = ['h-4', 'w-4', 'rounded', 'border-slate-300', 'dark:border-slate-600', 'dark:bg-slate-900', 'text-sky-600', 'focus:ring-sky-500'];
 
         if (! empty($state['disabled'])) {
             $classes[] = 'opacity-60';
@@ -984,13 +1024,16 @@ final class DefaultTheme implements ThemeInterface
             'text-sm',
             'font-medium',
             'text-sky-600',
+            'dark:text-sky-400',
             'hover:text-sky-700',
+            'dark:hover:text-sky-300',
             'underline-offset-2',
             'hover:underline',
         ];
 
         if (! empty($state['active'])) {
             $classes[] = 'text-sky-800';
+            $classes[] = 'dark:text-sky-300';
             $classes[] = 'font-semibold';
             $classes[] = 'underline';
         }
@@ -1157,7 +1200,7 @@ final class DefaultTheme implements ThemeInterface
      */
     private function dataTableCaption(array $state): array
     {
-        return ['caption-top', 'px-3', 'py-2', 'text-left', 'text-sm', 'text-slate-500'];
+        return ['caption-top', 'px-3', 'py-2', 'text-left', 'text-sm', 'text-slate-500', 'dark:text-slate-400'];
     }
 
     /**
@@ -1175,7 +1218,12 @@ final class DefaultTheme implements ThemeInterface
      */
     private function searchFieldInput(array $state): array
     {
-        return array_merge($this->controlField($state), ['pr-3']);
+        $extra = ['pr-3'];
+        if (! empty($state['hasIcon'])) {
+            $extra[] = 'pl-10';
+        }
+
+        return array_merge($this->controlField($state), $extra);
     }
 
     /**
@@ -1230,14 +1278,20 @@ final class DefaultTheme implements ThemeInterface
             'rounded-md',
             'text-sm',
             'border',
-            'border-slate-200',
-            'dark:border-slate-700',
         ];
 
         if (! empty($state['current'])) {
             $classes[] = 'bg-sky-600';
             $classes[] = 'text-white';
             $classes[] = 'border-sky-600';
+            $classes[] = 'dark:border-sky-500';
+        } else {
+            $classes[] = 'border-slate-200';
+            $classes[] = 'dark:border-slate-700';
+            $classes[] = 'text-slate-700';
+            $classes[] = 'dark:text-slate-200';
+            $classes[] = 'hover:bg-slate-50';
+            $classes[] = 'dark:hover:bg-slate-800';
         }
 
         if (! empty($state['disabled'])) {
@@ -1344,10 +1398,10 @@ final class DefaultTheme implements ThemeInterface
     {
         $colors = [
             'default' => 'border-slate-200 dark:border-slate-700',
-            'primary' => 'border-sky-300',
-            'success' => 'border-emerald-300',
-            'warning' => 'border-amber-300',
-            'danger' => 'border-rose-300',
+            'primary' => 'border-sky-300 dark:border-sky-700',
+            'success' => 'border-emerald-300 dark:border-emerald-700',
+            'warning' => 'border-amber-300 dark:border-amber-700',
+            'danger' => 'border-rose-300 dark:border-rose-700',
         ];
         $color = (string) ($state['color'] ?? 'default');
 
@@ -1373,7 +1427,7 @@ final class DefaultTheme implements ThemeInterface
      */
     private function statCardIcon(array $state): array
     {
-        return ['text-slate-400', 'mb-1'];
+        return ['text-slate-400', 'dark:text-slate-500', 'mb-1'];
     }
 
     /**
@@ -1382,7 +1436,7 @@ final class DefaultTheme implements ThemeInterface
      */
     private function statCardTitle(array $state): array
     {
-        return ['text-sm', 'text-slate-500'];
+        return ['text-sm', 'text-slate-500', 'dark:text-slate-400'];
     }
 
     /**
@@ -1400,7 +1454,7 @@ final class DefaultTheme implements ThemeInterface
      */
     private function statCardSubtitle(array $state): array
     {
-        return ['text-xs', 'text-slate-500'];
+        return ['text-xs', 'text-slate-500', 'dark:text-slate-400'];
     }
 
     /**
@@ -1409,7 +1463,7 @@ final class DefaultTheme implements ThemeInterface
      */
     private function statCardTrend(array $state): array
     {
-        return ['text-xs', 'font-medium', 'text-emerald-600'];
+        return ['text-xs', 'font-medium', 'text-emerald-600', 'dark:text-emerald-400'];
     }
 
     /**
@@ -1427,7 +1481,7 @@ final class DefaultTheme implements ThemeInterface
      */
     private function metricLabel(array $state): array
     {
-        return ['text-xs', 'text-slate-500', 'm-0'];
+        return ['text-xs', 'text-slate-500', 'dark:text-slate-400', 'm-0'];
     }
 
     /**
@@ -1454,7 +1508,7 @@ final class DefaultTheme implements ThemeInterface
      */
     private function emptyStateIcon(array $state): array
     {
-        return ['text-slate-400', 'text-3xl'];
+        return ['text-slate-400', 'dark:text-slate-500', 'text-3xl'];
     }
 
     /**
@@ -1472,7 +1526,7 @@ final class DefaultTheme implements ThemeInterface
      */
     private function emptyStateDescription(array $state): array
     {
-        return ['text-sm', 'text-slate-500', 'm-0', 'max-w-sm'];
+        return ['text-sm', 'text-slate-500', 'dark:text-slate-400', 'm-0', 'max-w-sm'];
     }
 
     /**
@@ -1508,7 +1562,7 @@ final class DefaultTheme implements ThemeInterface
      */
     private function activityItemIcon(array $state): array
     {
-        return ['mt-0.5', 'text-slate-400'];
+        return ['mt-0.5', 'text-slate-400', 'dark:text-slate-500'];
     }
 
     /**
@@ -1535,7 +1589,7 @@ final class DefaultTheme implements ThemeInterface
      */
     private function activityItemDescription(array $state): array
     {
-        return ['text-sm', 'text-slate-500'];
+        return ['text-sm', 'text-slate-500', 'dark:text-slate-400'];
     }
 
     /**
@@ -1544,7 +1598,7 @@ final class DefaultTheme implements ThemeInterface
      */
     private function activityItemTimestamp(array $state): array
     {
-        return ['text-xs', 'text-slate-400'];
+        return ['text-xs', 'text-slate-400', 'dark:text-slate-500'];
     }
 
     /**
@@ -1580,7 +1634,7 @@ final class DefaultTheme implements ThemeInterface
      */
     private function pageHeaderSubtitle(array $state): array
     {
-        return ['text-sm', 'text-slate-500', 'm-0'];
+        return ['text-sm', 'text-slate-500', 'dark:text-slate-400', 'm-0'];
     }
 
     /**
@@ -1649,11 +1703,11 @@ final class DefaultTheme implements ThemeInterface
         ];
 
         $colors = [
-            'primary' => ['text-sky-600'],
-            'secondary' => ['text-slate-600'],
-            'success' => ['text-emerald-600'],
-            'danger' => ['text-red-600'],
-            'warning' => ['text-amber-600'],
+            'primary' => ['text-sky-600', 'dark:text-sky-400'],
+            'secondary' => ['text-slate-600', 'dark:text-slate-300'],
+            'success' => ['text-emerald-600', 'dark:text-emerald-400'],
+            'danger' => ['text-red-600', 'dark:text-red-400'],
+            'warning' => ['text-amber-600', 'dark:text-amber-400'],
             'muted' => $this->token(ColorToken::textMuted()),
             'inherit' => ['text-inherit'],
         ];
@@ -1726,7 +1780,7 @@ final class DefaultTheme implements ThemeInterface
      */
     private function chipDismiss(array $state): array
     {
-        return ['ml-1', 'rounded-full', 'px-1', 'text-sm', 'hover:bg-black/10', 'focus-visible:outline', 'focus-visible:outline-2', 'focus-visible:outline-offset-1'];
+        return ['ml-1', 'rounded-full', 'px-1', 'text-sm', 'hover:bg-black/10', 'dark:hover:bg-white/10', 'focus-visible:outline', 'focus-visible:outline-2', 'focus-visible:outline-offset-1'];
     }
 
     /**
@@ -1735,7 +1789,7 @@ final class DefaultTheme implements ThemeInterface
      */
     private function spinner(array $state): array
     {
-        return ['inline-flex', 'items-center', 'justify-center', 'text-teal-700'];
+        return ['inline-flex', 'items-center', 'justify-center', 'text-teal-700', 'dark:text-teal-400'];
     }
 
     /**
@@ -1748,7 +1802,7 @@ final class DefaultTheme implements ThemeInterface
         $map = ['sm' => 'h-4 w-4', 'md' => 'h-6 w-6', 'lg' => 'h-8 w-8'];
 
         return array_merge(
-            ['inline-block', 'animate-spin', 'motion-reduce:animate-none', 'rounded-full', 'border-2', 'border-teal-200', 'border-t-teal-700'],
+            ['inline-block', 'animate-spin', 'motion-reduce:animate-none', 'rounded-full', 'border-2', 'border-teal-200', 'dark:border-teal-900', 'border-t-teal-700', 'dark:border-t-teal-400'],
             explode(' ', $map[$size] ?? $map['md']),
         );
     }
@@ -1762,7 +1816,7 @@ final class DefaultTheme implements ThemeInterface
         $size = (string) ($state['size'] ?? 'md');
         $h = ['sm' => 'h-1.5', 'md' => 'h-2.5', 'lg' => 'h-4'];
 
-        return ['w-full', 'overflow-hidden', 'rounded-full', 'bg-slate-200', $h[$size] ?? 'h-2.5'];
+        return ['w-full', 'overflow-hidden', 'rounded-full', 'bg-slate-200', 'dark:bg-slate-800', $h[$size] ?? 'h-2.5'];
     }
 
     /**
@@ -1771,7 +1825,7 @@ final class DefaultTheme implements ThemeInterface
      */
     private function progressBar(array $state): array
     {
-        $base = ['h-full', 'rounded-full', 'bg-teal-600'];
+        $base = ['h-full', 'rounded-full', 'bg-teal-600', 'dark:bg-teal-500'];
         if (! empty($state['indeterminate'])) {
             return array_merge($base, ['w-1/3', 'animate-pulse', 'motion-reduce:animate-none']);
         }
@@ -1849,7 +1903,7 @@ final class DefaultTheme implements ThemeInterface
      */
     private function alertDismiss(array $state): array
     {
-        return ['absolute', 'right-2', 'top-2', 'rounded', 'px-1', 'hover:bg-black/5', 'focus-visible:outline', 'focus-visible:outline-2', 'focus-visible:outline-offset-1'];
+        return ['absolute', 'right-2', 'top-2', 'rounded', 'px-1', 'hover:bg-black/5', 'dark:hover:bg-white/10', 'focus-visible:outline', 'focus-visible:outline-2', 'focus-visible:outline-offset-1'];
     }
 
     /**
@@ -1859,11 +1913,16 @@ final class DefaultTheme implements ThemeInterface
     private function toast(array $state): array
     {
         $tone = (string) ($state['tone'] ?? 'info');
-
-        return array_merge(
-            ['fixed', 'bottom-4', 'right-4', 'z-50', 'max-w-sm', 'rounded-lg', 'border', 'bg-white', 'p-4', 'shadow-lg'],
+        $classes = $this->classMerger->merge(
             $this->alert(['tone' => $tone]),
+            ['fixed', 'bottom-4', 'right-4', 'z-50', 'max-w-sm', 'rounded-lg', 'border', 'p-4', 'shadow-lg'],
         );
+
+        if (! empty($state['dismissible'])) {
+            $classes[] = 'pr-9';
+        }
+
+        return $classes;
     }
 
     /**
@@ -1908,7 +1967,16 @@ final class DefaultTheme implements ThemeInterface
      */
     private function modalDialog(array $state): array
     {
-        return ['relative', 'z-10', 'w-full', 'max-w-lg', 'rounded-xl', 'bg-white', 'dark:bg-slate-900', 'p-6', 'shadow-xl', 'focus:outline-none'];
+        $size = (string) ($state['size'] ?? 'md');
+        $widths = [
+            'sm' => 'max-w-sm',
+            'md' => 'max-w-lg',
+            'lg' => 'max-w-2xl',
+            'xl' => 'max-w-4xl',
+        ];
+        $maxWidth = $widths[$size] ?? 'max-w-lg';
+
+        return ['relative', 'z-10', 'w-full', $maxWidth, 'rounded-xl', 'bg-white', 'dark:bg-slate-900', 'p-6', 'shadow-xl', 'focus:outline-none'];
     }
 
     /**
@@ -2058,7 +2126,7 @@ final class DefaultTheme implements ThemeInterface
      */
     private function tooltipContent(array $state): array
     {
-        return ['absolute', 'bottom-full', 'left-1/2', 'z-30', 'mb-2', '-translate-x-1/2', 'whitespace-nowrap', 'rounded', 'bg-slate-900', 'px-2', 'py-1', 'text-xs', 'text-white'];
+        return ['absolute', 'bottom-full', 'left-1/2', 'z-30', 'mb-2', '-translate-x-1/2', 'whitespace-nowrap', 'rounded', 'bg-slate-900', 'dark:bg-slate-800', 'dark:border', 'dark:border-slate-700', 'px-2', 'py-1', 'text-xs', 'text-white'];
     }
 
     /**
@@ -2105,10 +2173,10 @@ final class DefaultTheme implements ThemeInterface
     {
         $classes = ['block', 'w-full', 'px-3', 'py-2', 'text-left', 'text-sm', 'text-slate-700', 'dark:text-slate-200', 'hover:bg-slate-50', 'dark:hover:bg-slate-800', 'focus-visible:outline', 'focus-visible:outline-2', 'focus-visible:outline-offset-2'];
         if (! empty($state['danger'])) {
-            $classes[] = 'text-rose-700';
+            $classes = $this->classMerger->merge($classes, ['text-rose-700', 'dark:text-rose-400']);
         }
         if (! empty($state['disabled'])) {
-            $classes = array_merge($classes, ['opacity-50', 'pointer-events-none']);
+            $classes = $this->classMerger->merge($classes, ['opacity-50', 'pointer-events-none']);
         }
 
         return $classes;

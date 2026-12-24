@@ -84,7 +84,7 @@ final class EmptyState extends Component
         if ($this->icon !== null) {
             $parts[] = sprintf(
                 '<div%s aria-hidden="true">%s</div>',
-                $this->buildAttributeString($this->theme()->classes('emptyState.icon')),
+                $this->buildStructuralAttributeString($this->theme()->classes('emptyState.icon')),
                 $this->renderChild($this->icon),
             );
         }
@@ -92,7 +92,7 @@ final class EmptyState extends Component
         if ($this->title !== null) {
             $parts[] = sprintf(
                 '<h3%s>%s</h3>',
-                $this->buildAttributeString($this->theme()->classes('emptyState.title')),
+                $this->buildStructuralAttributeString($this->theme()->classes('emptyState.title')),
                 $this->escape($this->title),
             );
         }
@@ -100,7 +100,7 @@ final class EmptyState extends Component
         if ($this->description !== null) {
             $parts[] = sprintf(
                 '<p%s>%s</p>',
-                $this->buildAttributeString($this->theme()->classes('emptyState.description')),
+                $this->buildStructuralAttributeString($this->theme()->classes('emptyState.description')),
                 $this->escape($this->description),
             );
         }
@@ -108,7 +108,7 @@ final class EmptyState extends Component
         if ($this->action !== null) {
             $parts[] = sprintf(
                 '<div%s>%s</div>',
-                $this->buildAttributeString($this->theme()->classes('emptyState.action')),
+                $this->buildStructuralAttributeString($this->theme()->classes('emptyState.action')),
                 $this->renderChild($this->action),
             );
         }

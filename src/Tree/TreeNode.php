@@ -7,7 +7,7 @@ namespace Serixa\Tree;
 use Serixa\Contracts\WidgetInterface;
 
 /**
- * One node in a WidgetTree â€” either a widget or a text leaf.
+ * One node in a WidgetTree — either a widget or a text leaf.
  */
 final class TreeNode
 {

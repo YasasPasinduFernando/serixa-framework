@@ -48,14 +48,14 @@ final class Metric extends Component
         $labelHtml = $this->label !== null
             ? sprintf(
                 '<dt%s>%s</dt>',
-                $this->buildAttributeString($this->theme()->classes('metric.label')),
+                $this->buildStructuralAttributeString($this->theme()->classes('metric.label')),
                 $this->escape($this->label),
             )
             : '';
 
         $valueHtml = sprintf(
             '<dd%s>%s</dd>',
-            $this->buildAttributeString($this->theme()->classes('metric.value')),
+            $this->buildStructuralAttributeString($this->theme()->classes('metric.value')),
             $this->escape($this->value ?? ''),
         );
 

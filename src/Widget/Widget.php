@@ -110,6 +110,26 @@ abstract class Widget implements WidgetInterface
     }
 
     /**
+     * Conditionally apply a fluent mutation when $condition is truthy.
+     *
+     * @param callable(static): (static|void) $callback
+     * @param (callable(static): (static|void))|null $default
+     * @return static
+     */
+    public function when(mixed $condition, callable $callback, ?callable $default = null): static
+    {
+        $result = null;
+
+        if ($condition) {
+            $result = $callback($this);
+        } elseif ($default !== null) {
+            $result = $default($this);
+        }
+
+        return $result instanceof static ? $result : $this;
+    }
+
+    /**
      * Bind this widget to a StateManager key (memory-only).
      *
      * @return static

@@ -86,7 +86,7 @@ final class PageHeader extends Component
         if ($this->title !== null) {
             $titleBlock .= sprintf(
                 '<h1%s>%s</h1>',
-                $this->buildAttributeString($this->theme()->classes('pageHeader.title')),
+                $this->buildStructuralAttributeString($this->theme()->classes('pageHeader.title')),
                 $this->escape($this->title),
             );
         }
@@ -94,7 +94,7 @@ final class PageHeader extends Component
         if ($this->subtitle !== null) {
             $titleBlock .= sprintf(
                 '<p%s>%s</p>',
-                $this->buildAttributeString($this->theme()->classes('pageHeader.subtitle')),
+                $this->buildStructuralAttributeString($this->theme()->classes('pageHeader.subtitle')),
                 $this->escape($this->subtitle),
             );
         }
@@ -104,7 +104,7 @@ final class PageHeader extends Component
         if ($this->actions !== []) {
             $actionsHtml = sprintf(
                 '<div%s>%s</div>',
-                $this->buildAttributeString($this->theme()->classes('pageHeader.actions')),
+                $this->buildStructuralAttributeString($this->theme()->classes('pageHeader.actions')),
                 $this->renderChildren($this->actions),
             );
         }
@@ -112,7 +112,7 @@ final class PageHeader extends Component
         return sprintf(
             '<div%s><div%s>%s</div>%s</div>',
             $this->buildAttributeString($this->theme()->classes('pageHeader')),
-            $this->buildAttributeString($this->theme()->classes('pageHeader.text')),
+            $this->buildStructuralAttributeString($this->theme()->classes('pageHeader.text')),
             $titleBlock,
             $actionsHtml,
         );

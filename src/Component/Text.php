@@ -40,14 +40,20 @@ final class Text extends Component
     }
 
     /**
-     * HTML tag used for this text node (e.g. p, span, h1â€“h6, label).
+     * Semantic inline or block HTML tag used for this text node (e.g. p, span, h1-h6, label).
      */
     public function as(string $tag): self
     {
         $tag = strtolower(trim($tag));
+        $allowedTags = [
+            'p', 'span', 'div', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+            'label', 'strong', 'em', 'small', 'code', 'pre', 'blockquote',
+            'cite', 'time', 'mark', 'abbr', 'del', 'ins', 'sub', 'sup',
+            'figcaption', 'li', 'dt', 'dd', 'caption', 'summary',
+        ];
 
-        if ($tag === '' || ! preg_match('/^[a-z][a-z0-9]*$/', $tag)) {
-            throw new InvalidArgumentException(sprintf('Invalid HTML tag: %s', $tag));
+        if (! in_array($tag, $allowedTags, true)) {
+            throw new InvalidArgumentException(sprintf('Unsupported HTML text tag: %s', $tag));
         }
 
         $this->tag = $tag;

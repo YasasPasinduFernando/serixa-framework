@@ -38,7 +38,10 @@ final class Script extends HeadElement
 
     public static function jsonLd(string $json): self
     {
-        return new self(['type' => 'application/ld+json'], $json);
+        return new self(
+            ['type' => 'application/ld+json'],
+            str_ireplace(['</script', '<!--'], ['<\/script', '\u003c!--'], $json),
+        );
     }
 
     public function render(): string

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Serixa\Document\Asset;
 
+use Serixa\Serixa;
+
 /**
  * A named collection of related assets (e.g. "app", "vendor").
  */
@@ -14,7 +16,7 @@ final class AssetBundle
 
     public function __construct(
         private readonly string $name,
-        private readonly string $version = '1.0.0',
+        private readonly string $version = Serixa::VERSION,
     ) {
     }
 

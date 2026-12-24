@@ -83,7 +83,7 @@ final class Toolbar extends Component
 
             $slots .= sprintf(
                 '<div%s>%s</div>',
-                $this->buildAttributeString($this->theme()->classes('toolbar.' . $name)),
+                $this->buildStructuralAttributeString($this->theme()->classes('toolbar.' . $name)),
                 $this->renderChild($slot),
             );
         }

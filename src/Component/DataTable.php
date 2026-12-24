@@ -185,20 +185,20 @@ final class DataTable extends Component
         if ($this->caption !== null) {
             $captionHtml = sprintf(
                 '<caption%s>%s</caption>',
-                $this->buildAttributeString($this->theme()->classes('dataTable.caption')),
+                $this->buildStructuralAttributeString($this->theme()->classes('dataTable.caption')),
                 $this->escape($this->caption),
             );
         }
 
         $headHtml = sprintf(
             '<thead%s>%s</thead>',
-            $this->buildAttributeString($this->theme()->classes('tableHead')),
+            $this->buildStructuralAttributeString($this->theme()->classes('tableHead')),
             $this->renderChild(TableRow::make($headerCells)),
         );
 
         $bodyHtml = sprintf(
             '<tbody%s>%s</tbody>',
-            $this->buildAttributeString($this->theme()->classes('tableBody')),
+            $this->buildStructuralAttributeString($this->theme()->classes('tableBody')),
             $this->renderChildren($bodyRows),
         );
 
@@ -207,12 +207,12 @@ final class DataTable extends Component
             ['role' => 'region', 'aria-label' => $this->caption ?? 'Data table'],
         );
 
-        $tableAttrs = $this->buildAttributeString($this->theme()->classes('table', $state));
+        $tableAttrs = $this->buildStructuralAttributeString($this->theme()->classes('table', $state));
 
         return sprintf(
             '<div%s><div%s><table%s>%s%s%s</table></div></div>',
             $wrapperAttrs,
-            $this->buildAttributeString($this->theme()->classes('dataTable.scroll')),
+            $this->buildStructuralAttributeString($this->theme()->classes('dataTable.scroll')),
             $tableAttrs,
             $captionHtml,
             $headHtml,
@@ -239,7 +239,7 @@ final class DataTable extends Component
         return sprintf(
             '<div%s><div%s>%s</div></div>',
             $wrapperAttrs,
-            $this->buildAttributeString($this->theme()->classes('dataTable.scroll')),
+            $this->buildStructuralAttributeString($this->theme()->classes('dataTable.scroll')),
             $this->renderChild($table),
         );
     }

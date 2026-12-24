@@ -10,9 +10,10 @@ use Serixa\Pipeline\RenderPipeline;
 use Serixa\Rendering\Renderer;
 use Serixa\Runtime\RenderContext;
 use Serixa\Runtime\WidgetContext;
+use Serixa\Theme\ThemeManager;
 
 /**
- * Coordinates Html â†’ Head (SEO + Assets) â†’ Body (widgets) into a complete HTML document.
+ * Coordinates Html -> Head (SEO + Assets) -> Body (widgets) into a complete HTML document.
  */
 final class DocumentRenderer
 {
@@ -44,32 +45,56 @@ final class DocumentRenderer
         $document->seo()->applyTo($head);
         $document->assets()->applyTo($head);
 
-        $bodyInner = '';
+        $renderChildren = function () use ($document): string {
+            $bodyInner = '';
 
-        foreach ($document->bodyChildren() as $child) {
-            $bodyInner .= $child instanceof WidgetInterface
-                ? $this->renderFragment($child)
-                : $child;
-        }
+            foreach ($document->bodyChildren() as $child) {
+                $bodyInner .= $child instanceof WidgetInterface
+                    ? $this->renderFragment($child, $document)
+                    : $child;
+            }
+
+            return $bodyInner;
+        };
+
+        $theme = $document instanceof Document ? $document->getTheme() : null;
+        $bodyInner = $theme !== null
+            ? ThemeManager::withTheme($theme, $renderChildren)
+            : $renderChildren();
 
         $body = $document instanceof Document
             ? $document->getBody()
             : Body::make(...$document->bodyChildren());
 
         $dir = $document instanceof Document ? $document->textDirection() : 'ltr';
-        $html = Html::make($document->getLanguage(), $dir);
+        $colorMode = $document instanceof Document ? $document->getColorMode() : 'light';
+        $htmlClass = $colorMode === 'dark' ? 'dark' : '';
+        $htmlAttrs = $colorMode !== 'light' ? ['data-theme' => $colorMode] : [];
+        $html = Html::make($document->getLanguage(), $dir, $htmlClass, $htmlAttrs);
 
         return $html->wrap($head->render() . $body->wrap($bodyInner));
     }
 
-    private function renderFragment(WidgetInterface $widget): string
+    private function renderFragment(WidgetInterface $widget, ?DocumentInterface $document = null): string
     {
         if ($this->fragmentRenderer !== null) {
             return $this->fragmentRenderer->renderWidget($widget);
         }
 
+        $widgetContext = $this->widgetContext;
+        if ($widgetContext === null) {
+            $widgetContext = $document instanceof Document
+                ? new WidgetContext(
+                    theme: $document->getTheme() ?? ThemeManager::current(),
+                    locale: $document->getLanguage(),
+                    textDirection: $document->textDirection(),
+                    colorMode: $document->getColorMode(),
+                )
+                : WidgetContext::defaults();
+        }
+
         $context = new RenderContext(
-            widgetContext: $this->widgetContext ?? WidgetContext::defaults(),
+            widgetContext: $widgetContext,
         );
         $context->setRoot($widget);
         $context->setHtml('');
